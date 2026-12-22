@@ -1,4 +1,4 @@
-import { DATA, type World } from './world'; import type { Player } from './player'; import type { Sky } from './sky'; import { LIEUX, cap, type Lieu } from './lieux';
+import { DATA, lireJson, type World } from './world'; import type { Player } from './player'; import type { Sky } from './sky'; import { LIEUX, cap, type Lieu } from './lieux';
 const h = (html: string) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild as HTMLElement; };
 const fleche = '<svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-8 6 7 0 3.500-6 7Z"/></svg>';
 type Rue = [string, [number, number][]];
@@ -33,7 +33,8 @@ export class UI {
     addEventListener('keyup', e => p.keys.delete(e.code)); addEventListener('blur', () => p.keys.clear()); p.onSplash = () => this.dire('Vous êtes tombé à l’eau. Retour à la berge.'); }
   capture() { if (this.started && !this.carteOuverte) Promise.resolve(this.canvas.requestPointerLock?.()).catch(() => {}); }
   progres(f: number) { this.q('#entrer i').style.transform = `scaleX(${f})`; }
-  async pret(w: World) { this.z = w.zone; this.rues = await (await fetch(DATA + 'rues.json')).json(); const f = this.q('.feuille'), nav = this.q('#plan nav');
+  echec() { const b = this.q<HTMLButtonElement>('#entrer'); b.disabled = false; b.classList.add('pret'); b.querySelector('span')!.textContent = 'Chargement interrompu. Réessayer'; b.onclick = () => location.reload(); }
+  async pret(w: World) { this.z = w.zone; this.rues = await lireJson('rues.json'); const f = this.q('.feuille'), nav = this.q('#plan nav');
     for (const l of LIEUX) { const go = () => { this.plan(false); this.p.teleport(...l.de, cap(l), .12); this.tick(1); this.capture(); }; const b = h(`<button class="repere" aria-label="${l.nom}" title="${l.nom}"></button>`), [a, c] = this.pc(l.x, l.z); b.style.left = a + '%'; b.style.top = c + '%'; b.onclick = e => { e.stopPropagation(); go(); }; f.append(b); const n = h(`<button>${l.nom}</button>`); n.onclick = go; nav.append(n); }
     f.onclick = e => { const r = f.getBoundingClientRect(), x = this.z.minE + (e.clientX - r.left) / r.width * (this.z.maxE - this.z.minE), y = -this.z.maxN + (e.clientY - r.top) / r.height * (this.z.maxN - this.z.minN); const [nx, nz, , , cote] = this.voisin(x, y); this.plan(false); this.p.teleport(nx, nz, cote); this.tick(1); this.capture(); };
     const b = this.q<HTMLButtonElement>('#entrer'); b.disabled = false; b.classList.add('pret'); b.querySelector('span')!.textContent = 'Entrer dans la ville'; b.focus(); }

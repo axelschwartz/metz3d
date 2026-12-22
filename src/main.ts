@@ -4,7 +4,7 @@ import { World } from './world'; import { Sky } from './sky'; import { Player } 
 const CAPTURE = location.hash === '#capture'; // rendu piloté image par image par scripts/shot.mjs
 const canvas = document.querySelector<HTMLCanvasElement>('#vue')!, r = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: CAPTURE, powerPreference: 'high-performance' }); r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = .95; r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap;
 const scene = new Scene(), cam = new PerspectiveCamera(68, 1, .15, 2600), world = new World(), sky = new Sky(scene), player = new Player(world, cam), decor = new Decor(); scene.add(world.root, decor.root);
-const ui = new UI(player, sky, canvas); let echelle = 1;
+const ui = new UI(player, sky, canvas); addEventListener('unhandledrejection', () => { if (!('__metz' in window)) ui.echec(); }); addEventListener('error', () => { if (!('__metz' in window)) ui.echec(); }); let echelle = 1;
 const size = () => { r.setPixelRatio(Math.min(devicePixelRatio, 1.5) * echelle); r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
 await Promise.all([world.load(f => ui.progres(f)), player.init(), decor.load()]); const mon = await loadMonuments(); scene.add(mon.root); collide(player.world, mon.solid); player.waterAt = await waterGrid(world.zone, world.base);
 player.teleport(...LIEUX[0].de, cap(LIEUX[0]), .2); await ui.pret(world);

@@ -47,6 +47,7 @@ Avec un serveur lancé, et `URL` pointant dessus (par défaut `http://localhost:
 node scripts/test-physique.mjs    # marche, saut, chute à l'eau, vol, ponts
 node scripts/test-monuments.mjs   # traversée des passages, points d'arrivée
 node scripts/test-interface.mjs   # accueil, fiche, plan, heure
+node scripts/test-reseau.mjs      # pannes réseau simulées
 ```
 
 Ils sont indépendants et peuvent tourner en parallèle. `CHROME` indique le chemin de Chromium si besoin.
