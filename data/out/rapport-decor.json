@@ -1,0 +1,26 @@
+{
+ "arbres": {
+  "lidar": 3029,
+  "osmAjoutes": 146,
+  "dontHauteurParDefaut": 17
+ },
+ "mobilier": {
+  "borne": 36,
+  "fontaine": 10,
+  "velos": 103,
+  "banc": 141,
+  "corbeille": 103,
+  "lampadaire": 192,
+  "mat": 8,
+  "jardiniere": 42
+ },
+ "rues": {
+  "osm": 455,
+  "completeesBDTOPO": 25,
+  "noms": 211
+ },
+ "segmentsDeMurs": {
+  "mesures": 764,
+  "defaut": 2842
+ }
+}

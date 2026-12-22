@@ -1,0 +1,21 @@
+import { BackSide, Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, type Scene, ShaderMaterial, SphereGeometry, Vector3 } from 'three'; import { env } from './env';
+const LAT = 49.12 * Math.PI / 180, K = (s: string) => new Color(s);
+// Palette par hauteur du soleil (degrés)
+const P = [ { a: -14, z: K('#070d1f'), h: K('#141d36'), s: K('#7f97cf'), i: .42, hi: .42 }, { a: -5, z: K('#1d2a52'), h: K('#6d5a72'), s: K('#7f8fc0'), i: .30, hi: .62 }, { a: 1, z: K('#41649a'), h: K('#e9a06d'), s: K('#ff9a55'), i: 1.0, hi: 1.05 }, { a: 12, z: K('#4a86c8'), h: K('#e3d3b8'), s: K('#ffd9a4'), i: 2.3, hi: 1.5 }, { a: 35, z: K('#3f86d2'), h: K('#c3d8e6'), s: K('#fff0d6'), i: 2.9, hi: 1.75 } ];
+export class Sky { sun = new DirectionalLight(0xffffff, 2); hemi = new HemisphereLight(0xffffff, 0x8a7a5c, 1.6); group = new Group(); hour = 15; fog = new Fog(0xffffff, 250, 1500); dome: Mesh; dir = new Vector3();
+  constructor(scene: Scene) { this.dome = new Mesh(new SphereGeometry(1, 32, 20), new ShaderMaterial({ side: BackSide, depthWrite: false, depthTest: false, uniforms: env,
+      vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.);gl_Position.z=gl_Position.w;}',
+      fragmentShader: /* glsl */`uniform vec3 uZenith,uHorizon,uSun,uSunCol;uniform float uNight,uTime;varying vec3 d;float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(vec3(i,1.)),h(vec3(i+vec2(1,0),1.)),f.x),mix(h(vec3(i+vec2(0,1),1.)),h(vec3(i+1.,1.)),f.x),f.y);}
+void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(uHorizon,uZenith,pow(y,.5));float s=max(dot(v,normalize(uSun)),0.);c+=uSunCol*(pow(s,900.)*3.+pow(s,24.)*.13)*(1.-uNight);
+if(y>.02){vec2 q=v.xz/(y+.12)*1.4+uTime*.004;float f=n2(q)*.5+n2(q*2.1)*.27+n2(q*4.3)*.15+n2(q*8.7)*.08;c=mix(c,mix(uHorizon*1.08,vec3(1.),.35*(1.-uNight)),smoothstep(.52,.78,f)*.62*smoothstep(.02,.25,y));}
+float st=step(.9975,h(floor(v*170.)));c+=st*uNight*smoothstep(.05,.3,y)*.8;vec3 mo=normalize(vec3(-uSun.x,abs(uSun.y)+.25,-uSun.z));c+=vec3(.9,.92,1.)*smoothstep(.9996,.9998,dot(v,mo))*uNight;gl_FragColor=vec4(c,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}` })); this.dome.renderOrder = -10; this.dome.frustumCulled = false; const s = this.sun; s.castShadow = true; s.shadow.mapSize.set(2048, 2048); const c = s.shadow.camera; c.left = c.bottom = -110; c.right = c.top = 110; c.near = 1; c.far = 700; s.shadow.bias = -.0006; s.shadow.normalBias = .25; this.group.add(this.dome, s, s.target, this.hemi); scene.add(this.group); scene.fog = this.fog; }
+  /** Position solaire réelle à Metz (déclinaison de mi-juin, heure solaire). */
+  update(eye: Vector3, alt: number) { const dec = 20 * Math.PI / 180, H = (this.hour - 12) * 15 * Math.PI / 180, sy = Math.sin(LAT) * Math.sin(dec) + Math.cos(LAT) * Math.cos(dec) * Math.cos(H), e = -Math.cos(dec) * Math.sin(H), n = Math.cos(LAT) * Math.sin(dec) - Math.sin(LAT) * Math.cos(dec) * Math.cos(H); this.dir.set(e, sy, -n).normalize(); const deg = Math.asin(sy) * 180 / Math.PI;
+    let i = 0; while (i < P.length - 2 && deg > P[i + 1].a) i++; const A = P[i], B = P[i + 1], t = Math.max(0, Math.min(1, (deg - A.a) / (B.a - A.a))), mix = (o: Color, a: Color, b: Color) => o.copy(a).lerp(b, t); mix(env.uZenith.value, A.z, B.z); mix(env.uHorizon.value, A.h, B.h); mix(env.uSunCol.value, A.s, B.s); env.uSun.value.copy(this.dir); env.uNight.value = Math.max(0, Math.min(1, (3 - deg) / 9));
+    this.sun.color.copy(env.uSunCol.value); this.sun.intensity = A.i + (B.i - A.i) * t; this.hemi.color.copy(env.uZenith.value).lerp(new Color(1, 1, 1), .45); this.hemi.groundColor.copy(env.uHorizon.value).multiplyScalar(.55); this.hemi.intensity = A.hi + (B.hi - A.hi) * t; this.fog.color.copy(env.uHorizon.value); this.fog.near = 200 + alt * 2; this.fog.far = 1300 + alt * 3;
+    const L = deg > -1 ? this.dir.clone() : new Vector3(-this.dir.x, Math.abs(this.dir.y) + .5, -this.dir.z).normalize(); L.y = Math.max(L.y, .12); L.normalize(); const q = 4, tx = Math.round(eye.x / q) * q, tz = Math.round(eye.z / q) * q, ty = Math.min(eye.y, 40); this.sun.target.position.set(tx, ty, tz); this.sun.position.set(tx, ty, tz).addScaledVector(L, 330); }
+}

@@ -1,0 +1,3 @@
+// Relevé MNS redressé d'un monument : node scripts/releve.mjs e n angleDeg demiU demiV pas
+import { mns, mnt } from './lib/geo.mjs'; const [e, n, a, U, V, s] = process.argv.slice(2).map(Number), c = Math.cos(a * Math.PI / 180), d = Math.sin(a * Math.PI / 180); console.log('sol', mnt.get(e, n).toFixed(1));
+console.log('v\\u ' + [...Array(Math.floor(2 * U / s) + 1)].map((_, i) => String(Math.round(-U + i * s)).padStart(3)).join('')); for (let v = V; v >= -V; v -= s) console.log(String(v).padStart(4) + ' ' + [...Array(Math.floor(2 * U / s) + 1)].map((_, i) => { const u = -U + i * s, x = e + u * c - v * d, y = n + u * d + v * c, h = mns.near(x, y) - mnt.near(e, n); return h < 1.5 ? '  .' : String(Math.round(h)).padStart(3); }).join(''));

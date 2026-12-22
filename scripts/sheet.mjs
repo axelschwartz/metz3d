@@ -1,0 +1,3 @@
+// Planche-contact : node scripts/sheet.mjs sortie.jpg a.png b.png ...
+import sharp from 'sharp'; const [o, ...f] = process.argv.slice(2), w = 900, m = await sharp(f[0]).metadata(), h = Math.round(w * m.height / m.width), c = f.length > 1 ? 2 : 1;
+await sharp({ create: { width: w * c, height: h * Math.ceil(f.length / c), channels: 3, background: '#000' } }).composite(await Promise.all(f.map(async (x, i) => ({ input: await sharp(x).resize(w, h).toBuffer(), left: i % c * w, top: Math.floor(i / c) * h })))).jpeg({ quality: 85 }).toFile(o);
