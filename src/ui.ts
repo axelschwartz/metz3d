@@ -7,7 +7,7 @@ export class UI {
   private q = <T extends HTMLElement = HTMLElement>(s: string) => this.root.querySelector<T>(s)!;
   constructor(private p: Player, private sky: Sky, private canvas: HTMLCanvasElement) {
     this.root.innerHTML = `
-<section id="accueil" style="--carte:url('${DATA}carte.webp')"><div class="volet">
+<section id="accueil" style="background-image:url('${DATA}carte.webp')"><div class="volet">
   <h1>Metz à pied</h1>
   <p class="chapo">Le centre de Metz en 3D, à l’échelle 1, reconstitué à partir des relevés de l’IGN et d’OpenStreetMap. Marchez de la cathédrale à la porte des Allemands.</p>
   <button id="entrer" class="plaque" disabled><span>Chargement de la ville</span><i></i></button>
