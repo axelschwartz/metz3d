@@ -1,22 +1,22 @@
-# État du projet (pause du 22/12/2026)
+# État du projet (22/12/2026, sprints 1 à 5 terminés)
 
 ## Reprendre
-- `npx vite --port 5199 --strictPort`, puis `node scripts/shot.mjs <dossier> 'nom:x,z,yaw,pitch[,hauteurVol][,heure]'` pour les captures et `node scripts/test-physique.mjs` pour les déplacements.
+- `npx vite --port 5210 --strictPort` et `export URL=http://localhost:5210/` (le 5199 peut être pris par un autre projet), puis `node scripts/shot.mjs <dossier> 'nom:x,z,yaw,pitch[,hauteurVol][,heure]'` pour les captures et `node scripts/test-physique.mjs` pour les déplacements.
 - Régénérer : `node scripts/01-fetch.mjs`, `02-build-tiles.mjs`, puis `03-ground.mjs`, `04-props.mjs`, `05-monuments.mjs` (05 dépend de 02).
 - `data/raw` n'est pas dans git : 01-fetch le retélécharge.
 
 ## Fait
 - Sprint 1 (relief, bâtiments, toits ajustés sur le LiDAR) et sprint 2 (déplacements, collisions) : lancés, capturés, corrigés. Dernier test physique complet sans échec, mais AVANT l'ajout des monuments et de la galerie Saint-Louis.
 - Sprint 3 (rues, eau, ponts, arbres, mobilier, façades) : affiché et capturé. Couleurs de toits désaturées depuis, à revoir.
-- Sprint 4 : les cinq monuments sont modélisés et exportés, matériau et chargement écrits. Six vues chargées sans erreur de console ; capture `captures/sprint4-a-controler.jpg` PAS ENCORE EXAMINÉE.
+- Sprint 4 : monuments contrôlés et corrigés (parapets, arcs, contreforts de la place Saint-Louis, pont de la porte des Allemands relevé au LiDAR, sols). Captures `captures/sprint4.jpg`.
+- Sprint 5 : accueil, plan et téléportation, rue courante, fiches, heure, cycle jour/nuit (1 h par minute), résolution adaptative, build statique, README. Captures `captures/sprint5.jpg`. Les trois tests (`test-physique`, `test-monuments`, `test-interface`) passent sur le build.
 
 ## Reste
-1. Sprint 4 : contrôler les captures des monuments, corriger, relancer le test physique (passages de la porte des Allemands, galerie Saint-Louis).
-2. Sprint 5 : interface (accueil avec attributions, mini-carte `public/data/carte.webp`, rue courante `rues.json`, téléportation, fiches, réglage de l'heure), jour/nuit (ciel et matériaux prêts, cycle non branché), optimisation, build statique, README.
-   `@fontsource/alegreya` et `alegreya-sans` sont installés pour l'interface.
+1. Mesurer la fluidité sur un vrai portable avec carte graphique (`__metz.ft` contient les durées d'image en ms).
+2. Date de consécration de la cathédrale non tranchée : volontairement absente de la fiche.
 
 ## Limites à signaler (README et jeu)
-- FPS : pas de GPU sur cette machine (SwiftShader, environ 0,5 à 3,5 s par image). 60 FPS NON vérifiés ; à mesurer sur un vrai portable. Au plus 575 draw calls et 533 000 triangles relevés, monuments et ombres compris.
+- FPS : pas de GPU sur cette machine (SwiftShader, environ 0,5 à 3,5 s par image). 60 FPS NON vérifiés ; à mesurer sur un vrai portable. Au plus 575 draw calls et 575 000 triangles relevés, monuments et ombres compris.
 - 26 petits bâtiments sans hauteur (ni BD TOPO ni LiDAR) ignorés ; 15 utilisent la hauteur BD TOPO. Voir `data/out/rapport.json`.
 - Murs et haies : 2842 segments sur 3606 ont une hauteur par défaut. 17 arbres OSM ont une hauteur par défaut. Voir `data/out/rapport-decor.json`.
 - Façades, fenêtres, arches des ponts et décors des monuments : stylisés. Matériaux des murs souvent absents de BD TOPO.

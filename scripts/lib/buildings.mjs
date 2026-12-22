@@ -24,7 +24,7 @@ function split(poly, S, th, depth, out) { const f = fit(S, th), A = Math.abs(are
     if (best && best.c < c0 * .82) { for (const sg of [-1, 1]) for (const q of half(poly, best.ux, best.uy, best.r, sg)) { if (Math.abs(area(q[0])) < .5) continue; const Q = S.filter(p => inPoly(q, p[0], p[1])); Q.length > 3 ? split(q, Q, th, depth - 1, out) : out.push({ poly: q, f }); } return; } }
   out.push({ poly, f }); }
 const old = (e, n) => e > -430 && e < 640 && n < 330 && n > -640;
-const TILEC = [[.72, .45, .35], [.66, .42, .34], [.76, .50, .38], [.62, .40, .33]], JAU = [[.90, .74, .44], [.86, .69, .40], [.93, .79, .52], [.82, .66, .41], [.89, .76, .52]], ENDUIT = [[.93, .87, .75], [.88, .80, .68], [.91, .82, .70], [.84, .79, .72], [.92, .84, .66], [.86, .74, .62]], MOD = [[.82, .80, .76], [.76, .74, .70], [.87, .84, .78]];
+const TILEC = [[.72, .45, .35], [.66, .42, .34], [.76, .50, .38], [.62, .40, .33]], JAU = [[.89, .76, .52], [.86, .72, .48], [.92, .81, .60], [.82, .69, .49], [.88, .78, .59]], ENDUIT = [[.93, .87, .75], [.88, .80, .68], [.91, .82, .70], [.84, .79, .72], [.92, .84, .66], [.86, .74, .62]], MOD = [[.82, .80, .76], [.76, .74, .70], [.87, .84, .78]];
 export function model(o) { const { p: poly, a } = o, b = bbox(poly[0]), A = Math.abs(area(poly[0])), step = Math.max(.5, Math.sqrt(A / 900)), S = []; stats.total++;
   let gmin = 1e9; for (const q of poly[0]) gmin = Math.min(gmin, mnt.get(...q)); if (a.hauteur == null) stats.hauteurBDTOPO++;
   for (let e = b[0] + step / 2; e < b[2]; e += step) for (let n = b[1] + step / 2; n < b[3]; n += step) if (inPoly(poly, e, n)) { const z = mns.near(e, n); if (z > mnt.near(e, n) + 1.8) S.push([e, n, z]); }

@@ -1,7 +1,7 @@
 import { BackSide, Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, type Scene, ShaderMaterial, SphereGeometry, Vector3 } from 'three'; import { env } from './env';
 const LAT = 49.12 * Math.PI / 180, K = (s: string) => new Color(s);
 // Palette par hauteur du soleil (degrés)
-const P = [ { a: -14, z: K('#070d1f'), h: K('#141d36'), s: K('#7f97cf'), i: .42, hi: .42 }, { a: -5, z: K('#1d2a52'), h: K('#6d5a72'), s: K('#7f8fc0'), i: .30, hi: .62 }, { a: 1, z: K('#41649a'), h: K('#e9a06d'), s: K('#ff9a55'), i: 1.0, hi: 1.05 }, { a: 12, z: K('#4a86c8'), h: K('#e3d3b8'), s: K('#ffd9a4'), i: 2.3, hi: 1.5 }, { a: 35, z: K('#3f86d2'), h: K('#c3d8e6'), s: K('#fff0d6'), i: 2.9, hi: 1.75 } ];
+const P = [ { a: -14, z: K('#070d1f'), h: K('#141d36'), s: K('#7f97cf'), i: .75, hi: 1.7 }, { a: -5, z: K('#1d2a52'), h: K('#6d5a72'), s: K('#7f8fc0'), i: .35, hi: 1.3 }, { a: 1, z: K('#41649a'), h: K('#e9a06d'), s: K('#ff9a55'), i: 1.0, hi: 1.05 }, { a: 12, z: K('#4a86c8'), h: K('#e3d3b8'), s: K('#ffd9a4'), i: 2.3, hi: 1.5 }, { a: 35, z: K('#3f86d2'), h: K('#c3d8e6'), s: K('#fff0d6'), i: 2.9, hi: 1.75 } ];
 export class Sky { sun = new DirectionalLight(0xffffff, 2); hemi = new HemisphereLight(0xffffff, 0x8a7a5c, 1.6); group = new Group(); hour = 15; fog = new Fog(0xffffff, 250, 1500); dome: Mesh; dir = new Vector3();
   constructor(scene: Scene) { this.dome = new Mesh(new SphereGeometry(1, 32, 20), new ShaderMaterial({ side: BackSide, depthWrite: false, depthTest: false, uniforms: env,
       vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.);gl_Position.z=gl_Position.w;}',
