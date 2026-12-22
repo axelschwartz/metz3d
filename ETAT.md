@@ -15,6 +15,8 @@
 1. Mesurer la fluidité sur un vrai portable avec carte graphique (`__metz.ft` contient les durées d'image en ms).
 2. Date de consécration de la cathédrale non tranchée : volontairement absente de la fiche.
 
+3. Place d'Armes photoréaliste (en cours, tiers sud-ouest seulement, 3D sous CC BY-SA 4.0). Fait : étude de couverture (`data/place-armes/`), page `armes.html` et `src/armes/` écrites mais pas encore testées, chaîne `scripts/armes/` (sfm, align, prep, entraînement OpenSplat, rendus, mesures). Reste : positions des 45 panoramas, entraînement, contrôle sur 20 vues. La page n'entre dans le build que si `public/armes/place.spz` existe. Travail dans `data/raw/armes` (hors git).
+
 ## Limites à signaler (README et jeu)
 - FPS : pas de GPU sur cette machine (SwiftShader, environ 0,5 à 3,5 s par image). 60 FPS NON vérifiés ; à mesurer sur un vrai portable. Au plus 575 draw calls et 575 000 triangles relevés, monuments et ombres compris.
 - 26 petits bâtiments sans hauteur (ni BD TOPO ni LiDAR) ignorés ; 15 utilisent la hauteur BD TOPO. Voir `data/out/rapport.json`.
