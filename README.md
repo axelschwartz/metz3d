@@ -2,6 +2,8 @@
 
 Le centre de Metz (1 250 × 875 m) en 3D, à l'échelle 1, dans le navigateur. Three.js, Rapier et données ouvertes IGN et OpenStreetMap.
 
+**Jouer en ligne : https://axelschwartz.github.io/metz3d/**
+
 ## Lancer
 
 ```sh
